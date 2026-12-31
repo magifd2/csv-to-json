@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A CSV with a header and no rows gives `[]`. It gave `null`.
 - The byte order mark Excel writes at the start of a UTF-8 CSV is no longer part
   of the first column's name, and a quoted first column no longer fails after it.
+- Two columns with the same name are refused, by number and name. The values of all
+  but the last were dropped without a message. Columns without a name are refused
+  only when one of several holds a value, so the empty columns spreadsheets add
+  still pass.
 
 ## [1.1.1] - 2026-11-14
 

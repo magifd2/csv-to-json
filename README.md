@@ -6,6 +6,7 @@ A simple, fast, and cross-platform CLI tool to convert CSV data to JSON, written
 
 - Convert CSV to a JSON array (`[]` when there are no rows).
 - Accepts the byte order mark Excel writes at the start of a UTF-8 CSV.
+- Refuses input whose data JSON objects cannot hold: two columns with one name, or values in more than one unnamed column.
 - Reads from a file or `stdin`.
 - Single binary, no external dependencies.
 - Cross-platform support (macOS amd64/arm64, Linux amd64/arm64, Windows amd64).

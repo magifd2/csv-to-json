@@ -53,6 +53,22 @@ func main() {
 	}
 }
 
+// checkHeader refuses a name used twice: an object has one value for it, so the
+// other column would be dropped without a word.
+func checkHeader(header []string) error {
+	first := make(map[string]int, len(header))
+	for i, name := range header {
+		if name == "" {
+			continue // judged by the values, in convert
+		}
+		if j, taken := first[name]; taken {
+			return fmt.Errorf("columns %d and %d are both named %q; rename one to keep both", j+1, i+1, name)
+		}
+		first[name] = i
+	}
+	return nil
+}
+
 func convert(in io.Reader, out io.Writer) error {
 	// Excel starts a UTF-8 CSV with a byte order mark. It is not part of the
 	// first column's name.
@@ -71,6 +87,10 @@ func convert(in io.Reader, out io.Writer) error {
 		return fmt.Errorf("failed to read header: %w", err)
 	}
 
+	if err := checkHeader(header); err != nil {
+		return err
+	}
+
 	records := []map[string]string{} // not nil: no rows is [], not null
 	// Read remaining rows
 	for {
@@ -85,9 +105,16 @@ func convert(in io.Reader, out io.Writer) error {
 		// Create a map for the current row
 		record := make(map[string]string)
 		for i, value := range row {
-			if i < len(header) {
-				record[header[i]] = value
+			if i >= len(header) {
+				continue
 			}
+			// Columns without a name share one key. Spreadsheets add empty
+			// ones; a value in a second one would replace the first.
+			if previous, taken := record[header[i]]; taken && (value != "" || previous != "") {
+				line, _ := csvReader.FieldPos(i)
+				return fmt.Errorf("line %d: more than one column has no name, and one of them holds a value", line)
+			}
+			record[header[i]] = value
 		}
 		records = append(records, record)
 	}
