@@ -50,7 +50,7 @@ cat data.csv | csv-to-json > output.json
 
 ### 必要なもの
 
--   Go (1.18以上)
+-   Go (1.27.5以上)
 -   Make
 -   Git
 

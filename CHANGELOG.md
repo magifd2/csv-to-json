@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   but the last were dropped without a message. Columns without a name are refused
   only when one of several holds a value, so the empty columns spreadsheets add
   still pass.
+- Built with Go 1.27.5, which `go.mod` now requires (it was 1.27.4). The
+  published binaries were built with Go 1.27.4, whose standard library has
+  GO-2026-7038.
 
 ## [1.1.1] - 2026-11-14
 
