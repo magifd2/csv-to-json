@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   archive that does.
 - Linux archives record `root:root` as the owner of every file. They named the
   account that built them.
+- A CSV with a header and no rows gives `[]`. It gave `null`.
+- The byte order mark Excel writes at the start of a UTF-8 CSV is no longer part
+  of the first column's name, and a quoted first column no longer fails after it.
 
 ## [1.1.1] - 2026-11-14
 

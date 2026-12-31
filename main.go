@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/csv"
 	"encoding/json"
 	"flag"
@@ -52,8 +54,13 @@ func main() {
 }
 
 func convert(in io.Reader, out io.Writer) error {
-	// Create a new CSV reader
-	csvReader := csv.NewReader(in)
+	// Excel starts a UTF-8 CSV with a byte order mark. It is not part of the
+	// first column's name.
+	buffered := bufio.NewReader(in)
+	if mark, _ := buffered.Peek(3); bytes.Equal(mark, []byte("\xef\xbb\xbf")) {
+		_, _ = buffered.Discard(3)
+	}
+	csvReader := csv.NewReader(buffered)
 
 	// Read the header row
 	header, err := csvReader.Read()
@@ -64,7 +71,7 @@ func convert(in io.Reader, out io.Writer) error {
 		return fmt.Errorf("failed to read header: %w", err)
 	}
 
-	var records []map[string]string
+	records := []map[string]string{} // not nil: no rows is [], not null
 	// Read remaining rows
 	for {
 		row, err := csvReader.Read()
